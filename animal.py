@@ -11,23 +11,20 @@ import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 import threading
-import geocoder  # To get live location
+import geocoder  
 
-# Initialize pygame mixer
 mixer.init()
 
 
-# Email credentials and configuration
 SMTP_SERVER = "smtp.gmail.com"
 SMTP_PORT = 587
-EMAIL_USER = "adarshayush02345@gmail.com"  # Replace with your email
-EMAIL_PASS = "lohj qdlc pjgp nasv"        # Replace with your email password
-TO_EMAIL = "adarsh02354@gmail.com"  # Replace with recipient's email
+EMAIL_USER = "adarshayush02345@gmail.com"  
+EMAIL_PASS = "lohj qdlc pjgp nasv"        
+TO_EMAIL = "adarsh02354@gmail.com"  
 
 
-# Function to get live location (using IP address)
 def get_live_location():
-    g = geocoder.ip('me')  # Fetch the location based on your IP
+    g = geocoder.ip('me')  
     if g.latlng:
         latitude, longitude = g.latlng
         return f"Latitude: {latitude}, Longitude: {longitude}"
@@ -35,7 +32,6 @@ def get_live_location():
         return "Location not available."
 
 
-# Function to send email with specific animal name, location, and time
 def send_email(subject, body):
     try:
         msg = MIMEMultipart()
@@ -53,16 +49,13 @@ def send_email(subject, body):
         print(f"Failed to send email: {e}")
 
 
-# Alarm sound function using pygame
 def play_alarm():
-    mixer.music.load('alarm.mp3')  # Replace with the path to your alarm file
+    mixer.music.load('alarm.mp3')  
     mixer.music.play()
 
 
-# Load YOLO model (replace 'best.pt' with your actual model path)
 model = YOLO('best.pt')
 
-# All wild animal names (extended list)
 classnames = [
     'antelope', 'bear', 'cheetah', 'human', 'coyote', 'crocodile', 'deer', 'elephant', 'flamingo',
     'fox', 'giraffe', 'gorilla', 'hedgehog', 'hippopotamus', 'hornbill', 'horse', 'hummingbird', 'hyena',
@@ -76,23 +69,18 @@ classnames = [
     'penguin', 'seal', 'whale', 'orca', 'dolphin', 'shark', 'ray', 'stingray', 'cuttlefish', 'octopus'
 ]
 
-# Wild animal classes
 wild_animals = set(classnames)
 
-# Human detection class
 human_class = "human"
 
-# Streamlit App Interface
 st.title("Wild Animal Detection System⚠️")
 st.sidebar.title("Options")
 
 option = st.sidebar.selectbox("Choose an option:", ("Upload an Image", "Upload a Video", "Open Webcam"))
 
-# Get live location (automatically)
 location = get_live_location()
 current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-# Detect human and animal
 def detect_human_and_animal(frame):
     result = model(frame, stream=True)
     human_detected = False
@@ -107,7 +95,6 @@ def detect_human_and_animal(frame):
             confidence = math.ceil(confidence * 100)
             class_index = int(box.cls[0])
 
-            # Detect human with a lower threshold (confidence > 40%)
             if confidence > 40 and classnames[class_index] == human_class:
                 x1, y1, x2, y2 = box.xyxy[0]
                 x1, y1, x2, y2 = int(x1), int(y1), int(x2), int(y2)
@@ -119,7 +106,6 @@ def detect_human_and_animal(frame):
                 detected_humans.append("Human")
                 
 
-            # Detect wild animals (with confidence > 80%)
             elif confidence > 80 and classnames[class_index] in wild_animals:
                 detected_animal = classnames[class_index]
                 x1, y1, x2, y2 = box.xyxy[0]
@@ -193,7 +179,7 @@ if option == "Upload a Video":
 
             frame, human_detected, detected_humans, wild_animal_detected, detected_animals = detect_human_and_animal(frame)
 
-            current_time = vid_cap.get(cv2.CAP_PROP_POS_MSEC) / 1000  # Current time of the video in seconds
+            current_time = vid_cap.get(cv2.CAP_PROP_POS_MSEC) / 1000  
 
             stframe.image(frame, channels="BGR")
 
